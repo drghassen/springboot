@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: myapps-hub-postgres
+    environment:
+      POSTGRES_DB: myapps_hub
+      POSTGRES_USER: myapps
+      POSTGRES_PASSWORD: myapps
+    ports:
+      - "5432:5432"
+    volumes:
+      - myapps_hub_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myapps -d myapps_hub"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  myapps_hub_postgres_data:

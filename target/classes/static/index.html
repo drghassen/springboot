@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MyApps Hub</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="app-header">
+    <div>
+        <h1>MyApps Hub</h1>
+        <p>Console unifiee pour les companions du monolithe modulaire.</p>
+    </div>
+    <form id="user-context-form" class="context-form">
+        <span id="current-user-label" class="context-summary">Utilisateur courant</span>
+        <label for="current-user-id">X-User-Id</label>
+        <input id="current-user-id" name="currentUserId" type="number" min="1" value="1" required>
+        <button type="submit">Appliquer</button>
+    </form>
+</header>
+
+<main class="app-shell">
+    <nav class="tabs" aria-label="Modules">
+        <button class="tab active" type="button" data-view="dashboard">Dashboard</button>
+        <button class="tab" type="button" data-view="users">Users</button>
+        <button class="tab" type="button" data-view="notes">Notes</button>
+        <button class="tab" type="button" data-view="tasks">Tasks</button>
+        <button class="tab" type="button" data-view="budget">Budget</button>
+    </nav>
+
+    <section id="status-panel" class="status-panel" aria-live="polite"></section>
+
+    <section id="dashboard-view" class="view active">
+        <div class="section-head">
+            <h2>Dashboard</h2>
+            <button type="button" data-action="refresh-dashboard">Rafraichir</button>
+        </div>
+        <div class="summary-grid" id="dashboard-summary"></div>
+    </section>
+
+    <section id="users-view" class="view">
+        <div class="section-head">
+            <h2>Users</h2>
+            <button type="button" data-action="refresh-users">Rafraichir</button>
+        </div>
+        <div class="workspace two-columns">
+            <form id="user-form" class="panel">
+                <input type="hidden" name="id">
+                <h3 id="user-form-title">Nouvel utilisateur</h3>
+                <label>Email
+                    <input name="email" type="email" maxlength="255" required>
+                </label>
+                <label>Prenom
+                    <input name="firstName" maxlength="100" required>
+                </label>
+                <label>Nom
+                    <input name="lastName" maxlength="100" required>
+                </label>
+                <div class="actions">
+                    <button type="submit">Enregistrer</button>
+                    <button type="button" class="secondary" data-action="reset-user-form">Reset</button>
+                </div>
+            </form>
+            <div class="panel table-panel">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Email</th>
+                        <th>Nom</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="users-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="notes-view" class="view">
+        <div class="section-head">
+            <h2>Notes</h2>
+            <button type="button" data-action="refresh-notes">Rafraichir</button>
+        </div>
+        <form id="note-filter-form" class="filter-panel">
+            <label>Recherche
+                <input name="q" placeholder="Titre ou contenu">
+            </label>
+            <label>Tag
+                <select name="tags">
+                    <option value="">Tous</option>
+                    <option value="WORK">WORK</option>
+                    <option value="PERSONAL">PERSONAL</option>
+                    <option value="IDEA">IDEA</option>
+                    <option value="URGENT">URGENT</option>
+                </select>
+            </label>
+            <label>Favoris
+                <select name="favorite">
+                    <option value="">Tous</option>
+                    <option value="true">Oui</option>
+                    <option value="false">Non</option>
+                </select>
+            </label>
+            <label>Archive
+                <select name="archived">
+                    <option value="">Tous</option>
+                    <option value="false">Actives</option>
+                    <option value="true">Archivees</option>
+                </select>
+            </label>
+            <button type="submit">Filtrer</button>
+            <button type="button" class="secondary" data-action="reset-note-filters">Reset</button>
+        </form>
+        <div class="workspace two-columns">
+            <form id="note-form" class="panel">
+                <input type="hidden" name="id">
+                <h3 id="note-form-title">Nouvelle note</h3>
+                <label>Titre
+                    <input name="title" maxlength="150" required>
+                </label>
+                <label>Contenu
+                    <textarea name="content" maxlength="5000" rows="8" required></textarea>
+                </label>
+                <label>Tags
+                    <select name="tags" multiple size="4">
+                        <option value="WORK">WORK</option>
+                        <option value="PERSONAL">PERSONAL</option>
+                        <option value="IDEA">IDEA</option>
+                        <option value="URGENT">URGENT</option>
+                    </select>
+                </label>
+                <div class="form-grid">
+                    <label>Favori
+                        <select name="favorite">
+                            <option value="false">Non</option>
+                            <option value="true">Oui</option>
+                        </select>
+                    </label>
+                    <label>Archive
+                        <select name="archived">
+                            <option value="false">Non</option>
+                            <option value="true">Oui</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="actions">
+                    <button type="submit">Enregistrer</button>
+                    <button type="button" class="secondary" data-action="reset-note-form">Reset</button>
+                </div>
+            </form>
+            <div class="panel table-panel">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Titre</th>
+                        <th>Maj</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="notes-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="tasks-view" class="view">
+        <div class="section-head">
+            <h2>Tasks</h2>
+            <button type="button" data-action="refresh-tasks">Rafraichir</button>
+        </div>
+        <form id="task-filter-form" class="filter-panel">
+            <label>Recherche
+                <input name="q" placeholder="Titre ou description">
+            </label>
+            <label>Status
+                <select name="status">
+                    <option value="">Tous</option>
+                    <option value="TODO">TODO</option>
+                    <option value="IN_PROGRESS">IN_PROGRESS</option>
+                    <option value="DONE">DONE</option>
+                </select>
+            </label>
+            <label>Priorite
+                <select name="priority">
+                    <option value="">Toutes</option>
+                    <option value="LOW">LOW</option>
+                    <option value="MEDIUM">MEDIUM</option>
+                    <option value="HIGH">HIGH</option>
+                </select>
+            </label>
+            <label>Overdue
+                <select name="overdue">
+                    <option value="">Tous</option>
+                    <option value="true">En retard</option>
+                </select>
+            </label>
+            <button type="submit">Filtrer</button>
+            <button type="button" class="secondary" data-action="reset-task-filters">Reset</button>
+        </form>
+        <div class="workspace two-columns">
+            <form id="task-form" class="panel">
+                <input type="hidden" name="id">
+                <h3 id="task-form-title">Nouvelle task</h3>
+                <label>Titre
+                    <input name="title" maxlength="150" required>
+                </label>
+                <label>Description
+                    <textarea name="description" maxlength="2000" rows="5"></textarea>
+                </label>
+                <div class="form-grid">
+                    <label>Status
+                        <select name="status" required>
+                            <option value="TODO">TODO</option>
+                            <option value="IN_PROGRESS">IN_PROGRESS</option>
+                            <option value="DONE">DONE</option>
+                        </select>
+                    </label>
+                    <label>Priorite
+                        <select name="priority" required>
+                            <option value="LOW">LOW</option>
+                            <option value="MEDIUM" selected>MEDIUM</option>
+                            <option value="HIGH">HIGH</option>
+                        </select>
+                    </label>
+                </div>
+                <label>Echeance
+                    <input name="dueDate" type="datetime-local">
+                </label>
+                <label>Rappel
+                    <input name="reminderAt" type="datetime-local">
+                </label>
+                <div class="form-grid">
+                    <label>Recurrence
+                        <select name="recurrenceType">
+                            <option value="NONE">NONE</option>
+                            <option value="DAILY">DAILY</option>
+                            <option value="WEEKLY">WEEKLY</option>
+                            <option value="MONTHLY">MONTHLY</option>
+                        </select>
+                    </label>
+                    <label>Intervalle
+                        <input name="recurrenceInterval" type="number" min="1">
+                    </label>
+                </div>
+                <label>Parent task ID
+                    <input name="parentTaskId" type="number" min="1">
+                </label>
+                <div class="actions">
+                    <button type="submit">Enregistrer</button>
+                    <button type="button" class="secondary" data-action="reset-task-form">Reset</button>
+                </div>
+            </form>
+            <div class="panel table-panel">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Titre</th>
+                        <th>Status</th>
+                        <th>Priorite</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tasks-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="budget-view" class="view">
+        <div class="section-head">
+            <h2>Budget</h2>
+            <button type="button" data-action="refresh-budget">Rafraichir</button>
+        </div>
+        <form id="budget-filter-form" class="filter-panel">
+            <label>Recherche
+                <input name="q" placeholder="Libelle">
+            </label>
+            <label>Categorie
+                <select name="category">
+                    <option value="">Toutes</option>
+                    <option value="FOOD">FOOD</option>
+                    <option value="TRANSPORT">TRANSPORT</option>
+                    <option value="HOUSING">HOUSING</option>
+                    <option value="ENTERTAINMENT">ENTERTAINMENT</option>
+                    <option value="INCOME">INCOME</option>
+                    <option value="OTHER">OTHER</option>
+                </select>
+            </label>
+            <label>Depuis
+                <input name="dateFrom" type="date">
+            </label>
+            <label>Jusqu'a
+                <input name="dateTo" type="date">
+            </label>
+            <button type="submit">Filtrer</button>
+            <button type="button" class="secondary" data-action="reset-budget-filters">Reset</button>
+        </form>
+        <div class="summary-grid" id="budget-summary"></div>
+        <div class="workspace two-columns budget-tools">
+            <form id="monthly-budget-form" class="panel">
+                <h3>Budget mensuel</h3>
+                <label>Mois
+                    <input name="month" type="month" required>
+                </label>
+                <label>Categorie
+                    <select name="category" required>
+                        <option value="FOOD">FOOD</option>
+                        <option value="TRANSPORT">TRANSPORT</option>
+                        <option value="HOUSING">HOUSING</option>
+                        <option value="ENTERTAINMENT">ENTERTAINMENT</option>
+                        <option value="OTHER">OTHER</option>
+                    </select>
+                </label>
+                <label>Montant prevu
+                    <input name="plannedAmount" type="number" min="0.01" step="0.01" required>
+                </label>
+                <div class="actions">
+                    <button type="submit">Enregistrer budget</button>
+                    <button type="button" class="secondary" data-action="load-budget-comparison">Comparer</button>
+                    <button type="button" class="secondary" data-action="export-transactions">Export CSV</button>
+                </div>
+            </form>
+            <div class="panel">
+                <h3>Comparaison prevu / reel</h3>
+                <div id="budget-comparison"></div>
+            </div>
+        </div>
+        <div class="workspace two-columns">
+            <form id="transaction-form" class="panel">
+                <input type="hidden" name="id">
+                <h3 id="transaction-form-title">Nouvelle transaction</h3>
+                <label>Libelle
+                    <input name="label" maxlength="150" required>
+                </label>
+                <div class="form-grid">
+                    <label>Montant
+                        <input name="amount" type="number" min="0.01" step="0.01" required>
+                    </label>
+                    <label>Categorie
+                        <select name="category" required>
+                            <option value="FOOD">FOOD</option>
+                            <option value="TRANSPORT">TRANSPORT</option>
+                            <option value="HOUSING">HOUSING</option>
+                            <option value="ENTERTAINMENT">ENTERTAINMENT</option>
+                            <option value="INCOME">INCOME</option>
+                            <option value="OTHER">OTHER</option>
+                        </select>
+                    </label>
+                </div>
+                <label>Date
+                    <input name="transactionDate" type="datetime-local" required>
+                </label>
+                <div class="actions">
+                    <button type="submit">Enregistrer</button>
+                    <button type="button" class="secondary" data-action="reset-transaction-form">Reset</button>
+                </div>
+            </form>
+            <form id="recurring-transaction-form" class="panel">
+                <h3>Transaction recurrente</h3>
+                <label>Libelle
+                    <input name="label" maxlength="150" required>
+                </label>
+                <div class="form-grid">
+                    <label>Montant
+                        <input name="amount" type="number" min="0.01" step="0.01" required>
+                    </label>
+                    <label>Categorie
+                        <select name="category" required>
+                            <option value="HOUSING">HOUSING</option>
+                            <option value="INCOME">INCOME</option>
+                            <option value="TRANSPORT">TRANSPORT</option>
+                            <option value="OTHER">OTHER</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="form-grid">
+                    <label>Recurrence
+                        <select name="recurrenceType" required>
+                            <option value="MONTHLY">MONTHLY</option>
+                            <option value="WEEKLY">WEEKLY</option>
+                        </select>
+                    </label>
+                    <label>Prochaine date
+                        <input name="nextRunDate" type="datetime-local" required>
+                    </label>
+                </div>
+                <div class="actions">
+                    <button type="submit">Ajouter recurrence</button>
+                </div>
+            </form>
+            <div class="panel table-panel">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Libelle</th>
+                        <th>Categorie</th>
+                        <th>Montant</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="transactions-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="/app.js" defer></script>
+</body>
+</html>

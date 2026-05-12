@@ -1,0 +1,380 @@
+:root {
+    color-scheme: light;
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --surface-strong: #eef2f6;
+    --text: #1c2430;
+    --muted: #637083;
+    --line: #d8dee8;
+    --primary: #116d6e;
+    --primary-strong: #0d5556;
+    --danger: #b42318;
+    --warning: #9a6700;
+    --success: #1f7a4d;
+    --shadow: 0 10px 24px rgba(28, 36, 48, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 22px 28px;
+    background: #16212f;
+    color: #ffffff;
+    border-bottom: 4px solid #c79a24;
+}
+
+.app-header h1,
+.app-header p,
+.section-head h2,
+.panel h3 {
+    margin: 0;
+}
+
+.app-header h1 {
+    font-size: 26px;
+    font-weight: 750;
+}
+
+.app-header p {
+    margin-top: 4px;
+    color: #cbd5e1;
+}
+
+.context-form {
+    display: grid;
+    grid-template-columns: auto auto 96px auto;
+    align-items: end;
+    gap: 10px;
+}
+
+.context-summary {
+    align-self: center;
+    color: #dbe6f3;
+    font-weight: 750;
+}
+
+.app-shell {
+    width: min(1440px, 100%);
+    margin: 0 auto;
+    padding: 20px 24px 40px;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.tab {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    min-height: 40px;
+}
+
+.tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+.status-panel {
+    min-height: 44px;
+    margin: 14px 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+}
+
+.status-panel.success {
+    border-color: rgba(31, 122, 77, 0.32);
+    color: var(--success);
+}
+
+.status-panel.error {
+    border-color: rgba(180, 35, 24, 0.32);
+    color: var(--danger);
+}
+
+.view {
+    display: none;
+}
+
+.view.active {
+    display: block;
+}
+
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 0 12px;
+}
+
+.section-head h2 {
+    font-size: 22px;
+}
+
+.workspace {
+    display: grid;
+    gap: 18px;
+}
+
+.two-columns {
+    grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
+}
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    padding: 18px;
+}
+
+.panel h3 {
+    margin-bottom: 16px;
+    font-size: 17px;
+}
+
+.table-panel {
+    overflow-x: auto;
+}
+
+label {
+    display: grid;
+    gap: 7px;
+    margin-bottom: 14px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+input,
+textarea,
+select,
+button {
+    font: inherit;
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--text);
+    padding: 9px 10px;
+}
+
+textarea {
+    resize: vertical;
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+button:focus-visible {
+    outline: 3px solid rgba(17, 109, 110, 0.2);
+    border-color: var(--primary);
+}
+
+button {
+    min-height: 40px;
+    border: 1px solid var(--primary);
+    background: var(--primary);
+    color: #ffffff;
+    padding: 9px 13px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+button:hover {
+    background: var(--primary-strong);
+}
+
+button.secondary {
+    background: var(--surface-strong);
+    border-color: var(--line);
+    color: var(--text);
+}
+
+button.danger {
+    background: #fff5f5;
+    border-color: rgba(180, 35, 24, 0.28);
+    color: var(--danger);
+}
+
+button.table-action {
+    min-height: 32px;
+    padding: 5px 8px;
+    font-size: 13px;
+}
+
+.actions,
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+}
+
+th,
+td {
+    border-bottom: 1px solid var(--line);
+    padding: 11px 10px;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background: var(--surface-strong);
+    color: #334155;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+td {
+    color: var(--text);
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-strong);
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.badge.high,
+.badge.expense {
+    border-color: rgba(180, 35, 24, 0.24);
+    background: #fff5f5;
+    color: var(--danger);
+}
+
+.badge.medium,
+.badge.warning {
+    border-color: rgba(154, 103, 0, 0.24);
+    background: #fff8e6;
+    color: var(--warning);
+}
+
+.badge.income,
+.badge.done {
+    border-color: rgba(31, 122, 77, 0.24);
+    background: #effaf4;
+    color: var(--success);
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.filter-panel {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(150px, 1fr)) auto auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 14px;
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+}
+
+.filter-panel label {
+    margin-bottom: 0;
+}
+
+.summary-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 14px;
+}
+
+.summary-item span {
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    font-weight: 750;
+}
+
+.summary-item strong {
+    display: block;
+    margin-top: 7px;
+    font-size: 22px;
+}
+
+@media (max-width: 980px) {
+    .app-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .two-columns,
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .app-header,
+    .app-shell {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .context-form,
+    .form-grid,
+    .filter-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .section-head {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
