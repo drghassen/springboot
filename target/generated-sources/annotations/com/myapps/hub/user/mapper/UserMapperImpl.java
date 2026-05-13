@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-05-12T01:56:48+0100",
+    date = "2026-05-13T01:46:53+0100",
     comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.10 (Ubuntu)"
 )
 @Component
@@ -29,6 +29,8 @@ public class UserMapperImpl implements UserMapper {
         user.setEmail( dto.email() );
         user.setFirstName( dto.firstName() );
         user.setLastName( dto.lastName() );
+        user.setActive( dto.active() );
+        user.setDeactivatedAt( dto.deactivatedAt() );
         user.setCreatedAt( dto.createdAt() );
         user.setUpdatedAt( dto.updatedAt() );
 
@@ -74,6 +76,8 @@ public class UserMapperImpl implements UserMapper {
         String email = null;
         String firstName = null;
         String lastName = null;
+        boolean active = false;
+        Instant deactivatedAt = null;
         Instant createdAt = null;
         Instant updatedAt = null;
 
@@ -81,10 +85,12 @@ public class UserMapperImpl implements UserMapper {
         email = user.getEmail();
         firstName = user.getFirstName();
         lastName = user.getLastName();
+        active = user.isActive();
+        deactivatedAt = user.getDeactivatedAt();
         createdAt = user.getCreatedAt();
         updatedAt = user.getUpdatedAt();
 
-        UserResponse userResponse = new UserResponse( id, email, firstName, lastName, createdAt, updatedAt );
+        UserResponse userResponse = new UserResponse( id, email, firstName, lastName, active, deactivatedAt, createdAt, updatedAt );
 
         return userResponse;
     }

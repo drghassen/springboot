@@ -171,11 +171,11 @@ function bindActions() {
             return;
         }
 
-        if (action === "refresh-dashboard") await loadDashboard();
-        if (action === "refresh-users") await loadUsers();
-        if (action === "refresh-notes") await loadNotes();
-        if (action === "refresh-tasks") await loadTasks();
-        if (action === "refresh-budget") await loadBudget();
+        if (action === "refresh-dashboard") await refreshView(loadDashboard, "Dashboard rafraichi.");
+        if (action === "refresh-users") await refreshView(loadUsers, "Utilisateurs rafraichis.");
+        if (action === "refresh-notes") await refreshView(loadNotes, "Notes rafraichies.");
+        if (action === "refresh-tasks") await refreshView(loadTasks, "Tasks rafraichies.");
+        if (action === "refresh-budget") await refreshView(loadBudget, "Budget rafraichi.");
         if (action === "reset-note-filters") {
             els.noteFilterForm.reset();
             await loadNotes();
@@ -200,11 +200,17 @@ function bindActions() {
         if (action === "edit-task") editTask(Number(event.target.dataset.id));
         if (action === "edit-transaction") editTransaction(Number(event.target.dataset.id));
 
-        if (action === "delete-user") await deleteResource(endpointByView.users, Number(event.target.dataset.id), loadUsers);
+        if (action === "delete-user") await deactivateUser(Number(event.target.dataset.id));
+        if (action === "activate-user") await activateUser(Number(event.target.dataset.id));
         if (action === "delete-note") await deleteResource(endpointByView.notes, Number(event.target.dataset.id), loadNotes, true);
         if (action === "delete-task") await deleteResource(endpointByView.tasks, Number(event.target.dataset.id), loadTasks, true);
         if (action === "delete-transaction") await deleteResource(endpointByView.transactions, Number(event.target.dataset.id), loadBudget, true);
     });
+}
+
+async function refreshView(loader, message) {
+    await loader();
+    showStatus(message, "success");
 }
 
 async function refreshActiveView() {
@@ -316,6 +322,25 @@ async function deleteResource(url, id, afterDelete, withUser = false) {
     await afterDelete();
 }
 
+async function deactivateUser(id) {
+    if (!window.confirm(`Desactiver l'utilisateur ${id} ?`)) {
+        return;
+    }
+    const response = await api(`${endpointByView.users}/${id}`, { method: "DELETE" });
+    const deactivatedAt = response?.data?.deactivatedAt;
+    showStatus(`Utilisateur ${id} desactive${deactivatedAt ? ` le ${formatDate(deactivatedAt)}` : ""}.`, "success");
+    await loadUsers();
+}
+
+async function activateUser(id) {
+    if (!window.confirm(`Reactiver l'utilisateur ${id} ?`)) {
+        return;
+    }
+    await api(`${endpointByView.users}/${id}/activate`, { method: "PATCH" });
+    showStatus(`Utilisateur ${id} reactive.`, "success");
+    await loadUsers();
+}
+
 async function api(url, options = {}) {
     const headers = {
         Accept: "application/json",
@@ -349,12 +374,18 @@ function renderUsers() {
             <td>${escapeHtml(user.id)}</td>
             <td>${escapeHtml(user.email)}</td>
             <td>${escapeHtml(user.firstName)} ${escapeHtml(user.lastName)}</td>
+            <td>
+                <span class="badge ${user.active ? "done" : "high"}">${user.active ? "ACTIF" : "INACTIF"}</span>
+                <div class="muted">${user.deactivatedAt ? formatDate(user.deactivatedAt) : ""}</div>
+            </td>
             <td class="row-actions">
                 <button type="button" class="table-action secondary" data-action="edit-user" data-id="${user.id}">Edit</button>
-                <button type="button" class="table-action danger" data-action="delete-user" data-id="${user.id}">Delete</button>
+                ${user.active
+                    ? `<button type="button" class="table-action danger" data-action="delete-user" data-id="${user.id}">Desactiver</button>`
+                    : `<button type="button" class="table-action secondary" data-action="activate-user" data-id="${user.id}">Activer</button>`}
             </td>
         </tr>
-    `).join("") || emptyRow(4);
+    `).join("") || emptyRow(5);
 }
 
 function renderDashboard() {

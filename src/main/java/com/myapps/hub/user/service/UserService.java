@@ -48,9 +48,25 @@ public class UserService {
     }
 
     @Transactional
-    public void delete(Long id) {
+    public UserResponse deactivate(Long id) {
         User user = getUserOrThrow(id);
-        userRepository.delete(user);
+        if (!user.isActive()) {
+            return userMapper.toDto(user);
+        }
+        user.setActive(false);
+        user.setDeactivatedAt(java.time.Instant.now());
+        return userMapper.toDto(user);
+    }
+
+    @Transactional
+    public UserResponse activate(Long id) {
+        User user = getUserOrThrow(id);
+        if (user.isActive()) {
+            return userMapper.toDto(user);
+        }
+        user.setActive(true);
+        user.setDeactivatedAt(null);
+        return userMapper.toDto(user);
     }
 
     @Transactional(readOnly = true)

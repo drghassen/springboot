@@ -55,6 +55,17 @@ Verifier que PostgreSQL ecoute :
 pg_isready -h localhost -p 5432 -U myapps -d myapps_hub
 ```
 
+Si tu lances Maven depuis WSL avec Docker Desktop et que `localhost:5432`
+refuse la connexion alors que `docker compose ps` indique PostgreSQL `healthy`,
+utilise l'adresse passerelle WSL exposee par Docker Desktop :
+
+```bash
+export DB_URL="jdbc:postgresql://$(ip route | awk '/default/ {print $3; exit}'):5432/myapps_hub"
+export DB_USERNAME=myapps
+export DB_PASSWORD=myapps
+mvn spring-boot:run
+```
+
 Le profil `prod` lit les variables d'environnement :
 
 ```bash
@@ -73,15 +84,15 @@ mvn spring-boot:run
 Interface web :
 
 ```text
-http://localhost:8080/
+http://localhost:8090/
 ```
 
 L'interface est servie par Spring Boot depuis `src/main/resources/static` et consomme les endpoints REST existants. Le champ `X-User-Id` en haut de page controle le contexte utilisateur utilise pour Notes, Tasks et Budget.
 
-Si le port `8080` est deja utilise :
+Si le port `8090` est deja utilise :
 
 ```bash
-mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
+mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=8091
 ```
 
 ## Migrations
@@ -130,7 +141,7 @@ Ces tests demandent Docker. Si Docker n'est pas disponible, Testcontainers les d
 ### Dashboard
 
 ```bash
-curl -H "X-User-Id: 1" http://localhost:8080/api/dashboard
+curl -H "X-User-Id: 1" http://localhost:8090/api/dashboard
 ```
 
 Retourne l'utilisateur courant, le nombre de notes, le nombre de tasks ouvertes et la balance budget.
@@ -140,7 +151,7 @@ Retourne l'utilisateur courant, le nombre de notes, le nombre de tasks ouvertes 
 Créer ou récupérer un utilisateur existant par email :
 
 ```bash
-curl -X POST http://localhost:8080/api/users \
+curl -X POST http://localhost:8090/api/users \
   -H "Content-Type: application/json" \
   -d '{"email":"alice@myapps.com","firstName":"Alice","lastName":"Durand"}'
 ```
@@ -148,94 +159,103 @@ curl -X POST http://localhost:8080/api/users \
 Lister les utilisateurs :
 
 ```bash
-curl "http://localhost:8080/api/users?page=0&size=20&sort=id,asc"
+curl "http://localhost:8090/api/users?page=0&size=20&sort=id,asc"
 ```
 
-Lire, modifier et supprimer :
+Lire, modifier, desactiver et reactiver :
 
 ```bash
-curl http://localhost:8080/api/users/1
+curl http://localhost:8090/api/users/1
 
-curl -X PUT http://localhost:8080/api/users/1 \
+curl -X PUT http://localhost:8090/api/users/1 \
   -H "Content-Type: application/json" \
   -d '{"email":"jean@myapps.com","firstName":"Jean","lastName":"Dupont"}'
 
-curl -X DELETE http://localhost:8080/api/users/1
+curl -X DELETE http://localhost:8090/api/users/1
+
+curl -X PATCH http://localhost:8090/api/users/1/activate
 ```
+
+La route `DELETE /api/users/{id}` effectue une desactivation logique :
+`active=false` et `deactivatedAt` renseigne. Les donnees rattachees au user
+restent conservees pour garder la tracabilite.
+
+La route `PATCH /api/users/{id}/activate` reactive le user :
+`active=true` et `deactivatedAt=null`.
 
 ### Notes
 
 ```bash
-curl -X POST http://localhost:8080/api/notes \
+curl -X POST http://localhost:8090/api/notes \
   -H "Content-Type: application/json" \
   -H "X-User-Id: 1" \
   -d '{"title":"Architecture","content":"Monolithe modulaire avec modules métier isolés."}'
 
-curl -H "X-User-Id: 1" "http://localhost:8080/api/notes?page=0&size=10&sort=createdAt,desc"
+curl -H "X-User-Id: 1" "http://localhost:8090/api/notes?page=0&size=10&sort=createdAt,desc"
 
-curl -H "X-User-Id: 1" "http://localhost:8080/api/notes?q=architecture&page=0&size=10"
+curl -H "X-User-Id: 1" "http://localhost:8090/api/notes?q=architecture&page=0&size=10"
 
-curl -H "X-User-Id: 1" http://localhost:8080/api/notes/100
+curl -H "X-User-Id: 1" http://localhost:8090/api/notes/100
 
-curl -X PUT http://localhost:8080/api/notes/100 \
+curl -X PUT http://localhost:8090/api/notes/100 \
   -H "Content-Type: application/json" \
   -H "X-User-Id: 1" \
   -d '{"title":"Architecture cible","content":"API REST, JPA, DTOs et MapStruct."}'
 
-curl -X DELETE -H "X-User-Id: 1" http://localhost:8080/api/notes/100
+curl -X DELETE -H "X-User-Id: 1" http://localhost:8090/api/notes/100
 ```
 
 ### Tasks
 
 ```bash
-curl -X POST http://localhost:8080/api/tasks \
+curl -X POST http://localhost:8090/api/tasks \
   -H "Content-Type: application/json" \
   -H "X-User-Id: 1" \
   -d '{"title":"Préparer MVP","description":"Finaliser API backend","status":"TODO","priority":"HIGH","dueDate":"2026-06-01T12:00:00Z"}'
 
-curl -H "X-User-Id: 1" "http://localhost:8080/api/tasks?page=0&size=10&sort=dueDate,asc"
+curl -H "X-User-Id: 1" "http://localhost:8090/api/tasks?page=0&size=10&sort=dueDate,asc"
 
-curl -H "X-User-Id: 1" "http://localhost:8080/api/tasks?status=TODO&priority=HIGH&page=0&size=10"
+curl -H "X-User-Id: 1" "http://localhost:8090/api/tasks?status=TODO&priority=HIGH&page=0&size=10"
 
-curl -H "X-User-Id: 1" http://localhost:8080/api/tasks/100
+curl -H "X-User-Id: 1" http://localhost:8090/api/tasks/100
 
-curl -X PUT http://localhost:8080/api/tasks/100 \
+curl -X PUT http://localhost:8090/api/tasks/100 \
   -H "Content-Type: application/json" \
   -H "X-User-Id: 1" \
   -d '{"title":"Préparer MVP","description":"API validée","status":"IN_PROGRESS","priority":"HIGH","dueDate":"2026-06-01T12:00:00Z"}'
 
-curl -X DELETE -H "X-User-Id: 1" http://localhost:8080/api/tasks/100
+curl -X DELETE -H "X-User-Id: 1" http://localhost:8090/api/tasks/100
 ```
 
 ### Budget
 
 ```bash
-curl -X POST http://localhost:8080/api/budget/transactions \
+curl -X POST http://localhost:8090/api/budget/transactions \
   -H "Content-Type: application/json" \
   -H "X-User-Id: 1" \
   -d '{"label":"Salaire","amount":2500.00,"category":"INCOME","transactionDate":"2026-05-01T08:00:00Z"}'
 
-curl -X POST http://localhost:8080/api/budget/transactions \
+curl -X POST http://localhost:8090/api/budget/transactions \
   -H "Content-Type: application/json" \
   -H "X-User-Id: 1" \
   -d '{"label":"Metro","amount":35.50,"category":"TRANSPORT","transactionDate":"2026-05-02T08:00:00Z"}'
 
-curl -H "X-User-Id: 1" "http://localhost:8080/api/budget/transactions?page=0&size=10&sort=transactionDate,desc"
+curl -H "X-User-Id: 1" "http://localhost:8090/api/budget/transactions?page=0&size=10&sort=transactionDate,desc"
 
-curl -H "X-User-Id: 1" "http://localhost:8080/api/budget/transactions?category=TRANSPORT&dateFrom=2026-05-01T00:00:00Z&dateTo=2026-05-31T23:59:59Z&page=0&size=10"
+curl -H "X-User-Id: 1" "http://localhost:8090/api/budget/transactions?category=TRANSPORT&dateFrom=2026-05-01T00:00:00Z&dateTo=2026-05-31T23:59:59Z&page=0&size=10"
 
-curl -H "X-User-Id: 1" http://localhost:8080/api/budget/transactions/100
+curl -H "X-User-Id: 1" http://localhost:8090/api/budget/transactions/100
 
-curl -H "X-User-Id: 1" http://localhost:8080/api/budget/summary
+curl -H "X-User-Id: 1" http://localhost:8090/api/budget/summary
 
-curl -H "X-User-Id: 1" "http://localhost:8080/api/budget/summary?dateFrom=2026-05-01T00:00:00Z&dateTo=2026-05-31T23:59:59Z"
+curl -H "X-User-Id: 1" "http://localhost:8090/api/budget/summary?dateFrom=2026-05-01T00:00:00Z&dateTo=2026-05-31T23:59:59Z"
 
-curl -X PUT http://localhost:8080/api/budget/transactions/100 \
+curl -X PUT http://localhost:8090/api/budget/transactions/100 \
   -H "Content-Type: application/json" \
   -H "X-User-Id: 1" \
   -d '{"label":"Salaire mensuel","amount":2500.00,"category":"INCOME","transactionDate":"2026-05-01T08:00:00Z"}'
 
-curl -X DELETE -H "X-User-Id: 1" http://localhost:8080/api/budget/transactions/100
+curl -X DELETE -H "X-User-Id: 1" http://localhost:8090/api/budget/transactions/100
 ```
 
 ## Schéma de base de données

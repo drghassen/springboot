@@ -7,6 +7,8 @@ public record UserResponse(
         String email,
         String firstName,
         String lastName,
+        boolean active,
+        Instant deactivatedAt,
         Instant createdAt,
         Instant updatedAt
 ) {
